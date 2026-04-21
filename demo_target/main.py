@@ -96,10 +96,50 @@ async def home(session_id: str | None = Cookie(default=None)) -> HTMLResponse:
     sid, _ = _session(session_id)
     _log("info", f"GET / sid={sid}")
     items_html = "".join(
-        f"<li>{sku}: {info['name']} ${info['prices']['USD']:.2f}</li>"
+        f'<li>{sku}: {info["name"]} ${info["prices"]["USD"]:.2f}'
+        f' <button data-testid="add-{sku}" onclick="addItem(\'{sku}\')">'
+        f"Add {info['name']}</button></li>"
         for sku, info in CATALOGUE.items()
     )
-    resp = HTMLResponse(f"<html><body><h1>Shop</h1><ul>{items_html}</ul></body></html>")
+    html = f"""<html><body>
+<h1>Shop</h1>
+<ul>{items_html}</ul>
+<div>
+  <label>Currency:
+    <select data-testid="currency" onchange="setCurrency(this.value)">
+      <option>USD</option>
+      <option>EUR</option>
+      <option>JPY</option>
+    </select>
+  </label>
+</div>
+<div data-testid="cart"></div>
+<button data-testid="back" onclick="goBack()">Back</button>
+<button data-testid="checkout" onclick="doCheckout()">Checkout</button>
+<script>
+async function addItem(sku) {{
+  const r = await fetch('/cart/add', {{method:'POST', credentials:'include',
+    headers:{{'Content-Type':'application/json'}},
+    body: JSON.stringify({{sku}})}});
+  console.log('add', r.status, await r.text());
+}}
+async function setCurrency(currency) {{
+  const r = await fetch('/cart/currency', {{method:'POST', credentials:'include',
+    headers:{{'Content-Type':'application/json'}},
+    body: JSON.stringify({{currency}})}});
+  console.log('currency', r.status, await r.text());
+}}
+async function goBack() {{
+  const r = await fetch('/cart/back', {{credentials:'include'}});
+  console.log('back', r.status, await r.text());
+}}
+async function doCheckout() {{
+  const r = await fetch('/checkout', {{method:'POST', credentials:'include'}});
+  console.log('checkout', r.status, await r.text());
+}}
+</script>
+</body></html>"""
+    resp = HTMLResponse(html)
     resp.set_cookie("session_id", sid)
     return resp
 
