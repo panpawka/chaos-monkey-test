@@ -107,9 +107,9 @@ async def home(session_id: str | None = Cookie(default=None)) -> HTMLResponse:
 <div>
   <label>Currency:
     <select data-testid="currency" onchange="setCurrency(this.value)">
-      <option>USD</option>
-      <option>EUR</option>
-      <option>JPY</option>
+      <option value="USD">USD</option>
+      <option value="EUR">EUR</option>
+      <option value="JPY">JPY</option>
     </select>
   </label>
 </div>
