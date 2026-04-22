@@ -192,9 +192,6 @@ async def cart_back(
 ) -> dict[str, Any]:
     sid, s = _session(session_id)
     cur = s["currency"]
-    # BUG #1 trigger: removes current-currency key; s["currency"] left unchanged
-    for item in s["items"]:
-        item["prices_by_currency"].pop(cur, None)
     _log("info", f"cart_back cur={cur} sid={sid}")
     response.set_cookie("session_id", sid)
     return {"status": "back", "currency": cur}
