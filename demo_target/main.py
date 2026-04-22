@@ -228,6 +228,23 @@ async def checkout(
     return order
 
 
+@app.get("/dashboard", response_class=HTMLResponse)
+async def dashboard(session_id: str | None = Cookie(default=None)) -> HTMLResponse:
+    sid, s = _session(session_id)
+    _log("info", f"GET /dashboard sid={sid}")
+    order_count = len(s.get("orders", []))
+    cart_count = len(s.get("items", []))
+    html = f"""<html><body>
+<h1>Dashboard</h1>
+<p>Cart items: {cart_count}</p>
+<p>Orders placed: {order_count}</p>
+<a href="/">Back to shop</a>
+</body></html>"""
+    resp = HTMLResponse(html)
+    resp.set_cookie("session_id", sid)
+    return resp
+
+
 @app.get("/healthz")
 async def healthz() -> dict[str, str]:
     return {"status": "ok"}
